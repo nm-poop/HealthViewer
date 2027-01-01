@@ -28,11 +28,12 @@ struct AnalysisView: View {
                     .font(.title3.weight(.bold)).foregroundStyle(Theme.ink)
                 dimensionCards
                 dimensionRows
-                Color.clear.frame(height: 84)
+                Color.clear.frame(height: 90)
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
         }
+        .navigationTitle("分析")
         .refreshable { await health.refresh() }
     }
 
@@ -144,22 +145,33 @@ struct AnalysisView: View {
 
     private var dimensionRows: some View {
         VStack(spacing: 14) {
-            row(icon: "moon.zzz.fill", color: Color(hex: 0x8B5CF6), title: "睡眠",
+            linkRow(kind: .sleep, icon: "moon.zzz.fill", color: Color(hex: 0x8B5CF6), title: "睡眠",
                 status: health.period.avgSleepHours >= 7 ? "良好" : "一般",
                 statusColor: health.period.avgSleepHours >= 7 ? .green : .orange,
                 value: Fmt.hoursMinutes(health.period.avgSleepHours), unit: "平均")
-            row(icon: "bolt.heart.fill", color: Color(hex: 0x06B6D4), title: "压力",
+            linkRow(kind: .hrv, icon: "bolt.heart.fill", color: Color(hex: 0x06B6D4), title: "压力",
                 status: (health.stressScore ?? 0) < 50 ? "正常" : "偏高",
                 statusColor: (health.stressScore ?? 0) < 50 ? Color(hex: 0x06B6D4) : .orange,
                 value: health.stressScore.map { "\($0)" } ?? "--", unit: "分")
-            row(icon: "figure.arms.open", color: Color(hex: 0x22B573), title: "代谢",
+            linkRow(kind: .weight, icon: "figure.arms.open", color: Color(hex: 0x22B573), title: "代谢",
                 status: "体重", statusColor: Color(hex: 0x22B573),
                 value: Fmt.oneDecimal(health.weightKg), unit: "kg")
-            row(icon: "figure.run", color: Color(hex: 0xF59E0B), title: "运动",
+            linkRow(kind: .steps, icon: "figure.run", color: Color(hex: 0xF59E0B), title: "运动",
                 status: health.period.avgSteps >= 8000 ? "优秀" : health.period.avgSteps >= 5000 ? "良好" : "偏低",
                 statusColor: health.period.avgSteps >= 5000 ? .green : .orange,
                 value: Fmt.grouped(health.period.avgSteps), unit: "步/天")
         }
+    }
+
+    private func linkRow(kind: MetricKind, icon: String, color: Color, title: String, status: String,
+                         statusColor: Color, value: String, unit: String) -> some View {
+        NavigationLink {
+            MetricDetailView(kind: kind, health: health)
+        } label: {
+            row(icon: icon, color: color, title: title, status: status,
+                statusColor: statusColor, value: value, unit: unit)
+        }
+        .buttonStyle(.plain)
     }
 
     private func row(icon: String, color: Color, title: String, status: String,
