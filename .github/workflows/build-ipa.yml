@@ -11,24 +11,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Generate app icon
-        run: |
-          python3 -m pip install --quiet pillow
-          python3 - << 'PY'
-          from PIL import Image, ImageDraw
-          S=1024; img=Image.new('RGB',(S,S)); px=img.load()
-          for y in range(S):
-              for x in range(S):
-                  t=(x+y)/(2*S)
-                  px[x,y]=(int(255*(1-t)+46*t),int(110*(1-t)+124*t),int(160*(1-t)+246*t))
-          d=ImageDraw.Draw(img,'RGBA')
-          d.ellipse([-200,-200,500,500],fill=(255,255,255,50))
-          d.ellipse([262,300,512,550],fill=(255,255,255,255))
-          d.ellipse([512,300,762,550],fill=(255,255,255,255))
-          d.polygon([(270,430),(754,430),(512,790)],fill=(255,255,255,255))
-          d.line([(340,520),(450,520),(500,440),(560,590),(610,520),(700,520)],fill=(240,90,140,255),width=34,joint='curve')
-          img.save('HealthViewer/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png')
-          PY
       - name: Build (unsigned)
         run: |
           xcodebuild clean build \
